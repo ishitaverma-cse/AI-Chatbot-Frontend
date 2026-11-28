@@ -1,0 +1,94 @@
+import { createContext, useContext, useState, useEffect } from 'react'
+import API from '../api/axios'
+
+const AuthContext = createContext()
+
+export const AuthProvider = ({ children }) => {
+    const [user, setUser] = useState(null)
+    const [token, setToken] = useState(localStorage.getItem('aether-token'))
+    const [loading, setLoading] = useState(true)
+
+    // Restore the logged-in user's session
+    useEffect(() => {
+        const restoreSession = async () => {
+            if (!token) {
+                setLoading(false)
+                return
+            }
+
+            try {
+                const { data } = await API.get('/auth/me', {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                })
+
+                setUser(data.user)
+            } catch (error) {
+                localStorage.removeItem('aether-token')
+                setToken(null)
+                setUser(null)
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        restoreSession()
+    }, [])
+
+    // Register a new user
+    const register = async (name, email, password) => {
+        const { data } = await API.post('/auth/register', {
+            name,
+            email,
+            password,
+        })
+
+        localStorage.setItem('aether-token', data.token)
+        setToken(data.token)
+        setUser(data.user)
+
+        return data
+    }
+
+    // Login an existing user
+    const login = async (email, password) => {
+        const { data } = await API.post('/auth/login', {
+            email,
+            password,
+        })
+
+        localStorage.setItem('aether-token', data.token)
+        setToken(data.token)
+        setUser(data.user)
+
+        return data
+    }
+
+    // Logout the current user
+    const logout = () => {
+        localStorage.removeItem('aether-token')
+        setToken(null)
+        setUser(null)
+    }
+
+    return (
+        <AuthContext.Provider
+            value={{
+                user,
+                token,
+                loading,
+                register,
+                login,
+                logout,
+            }}
+        >
+            {children}
+        </AuthContext.Provider>
+    )
+}
+
+// Custom hook to access authentication
+export const useAuth = () => {
+    return useContext(AuthContext)
+}
