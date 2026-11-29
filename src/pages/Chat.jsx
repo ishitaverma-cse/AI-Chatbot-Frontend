@@ -284,10 +284,30 @@ function Chat() {
                 ])
             }
 
-            setError(
-                err.response?.data?.message ||
-                'Something went wrong while generating the response. Please try again.'
-            )
+            let errorMessage
+
+            if (!err.response) {
+                errorMessage =
+                    'Unable to connect to Aether. Please check your internet connection and try again.'
+            } else if (err.response.status === 504) {
+                errorMessage =
+                    err.response.data?.message ||
+                    'The request took too long. Please try again.'
+            } else if (err.response.status === 503) {
+                errorMessage =
+                    err.response.data?.message ||
+                    'The AI service is temporarily unavailable. Please try again shortly.'
+            } else if (err.response.status === 502) {
+                errorMessage =
+                    err.response.data?.message ||
+                    'Unable to generate an AI response. Please try again.'
+            } else {
+                errorMessage =
+                    err.response.data?.message ||
+                    'Something went wrong while generating the response. Please try again.'
+            }
+
+            setError(errorMessage)
         } finally {
             setSending(false)
         }
