@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import API from '../api/axios'
+import socket from '../api/socket'
 
 const AuthContext = createContext()
 
@@ -36,6 +37,21 @@ export const AuthProvider = ({ children }) => {
         restoreSession()
     }, [])
 
+    // Manage Socket.IO connection
+    useEffect(() => {
+        if (user && token) {
+            socket.connect()
+
+            console.log('Aether Socket.IO connection initiated')
+        } else {
+            socket.disconnect()
+        }
+
+        return () => {
+            socket.disconnect()
+        }
+    }, [user, token])
+
     // Register a new user
     const register = async (name, email, password) => {
         const { data } = await API.post('/auth/register', {
@@ -70,6 +86,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('aether-token')
         setToken(null)
         setUser(null)
+        socket.disconnect()
     }
 
     return (

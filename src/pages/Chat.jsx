@@ -12,6 +12,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
 import API from '../api/axios'
+import socket from '../api/socket'
 import { useAuth } from '../context/AuthContext'
 import assistantData from '../data/assistantData'
 import ConversationSidebar from '../components/chat/ConversationSidebar'
@@ -57,6 +58,25 @@ const suggestedPrompts = {
 
 const normalizeMarkdown = (content = '') => {
     return content.replace(/\\([*_])/g, '$1')
+}
+
+// Append messages without adding duplicates
+const appendUniqueMessages = (previousMessages, incomingMessages) => {
+    const existingIds = new Set(
+        previousMessages
+            .map((message) => message._id)
+            .filter(Boolean)
+    )
+
+    const newMessages = incomingMessages.filter(
+        (message) => !message._id || !existingIds.has(message._id)
+    )
+
+    if (newMessages.length === 0) {
+        return previousMessages
+    }
+
+    return [...previousMessages, ...newMessages]
 }
 
 function Chat() {
@@ -160,6 +180,56 @@ function Chat() {
         })
     }, [messages, sending])
 
+
+    // Join and leave Socket.IO conversation rooms
+    useEffect(() => {
+        if (!conversationId) return
+
+        // Join the room whenever the socket connects
+        const handleConnect = () => {
+            socket.emit('join_conversation', conversationId)
+        }
+
+        // Receive live messages from the backend
+        const handleNewMessages = (data) => {
+            if (data.conversationId !== conversationId) return
+
+            setMessages((previous) =>
+                appendUniqueMessages(previous, [
+                    data.userMessage,
+                    data.assistantMessage,
+                ])
+            )
+        }
+
+        // Handle errors from the backend
+        const handleSocketError = (data) => {
+            setError(
+                data.message || 'Unable to connect to this conversation.'
+            )
+        }
+
+        socket.on('connect', handleConnect)
+        socket.on('new_messages', handleNewMessages)
+        socket.on('socket_error', handleSocketError)
+
+        // Join immediately if already connected
+        if (socket.connected) {
+            handleConnect()
+        }
+
+        // Clean up when switching conversations or leaving the page
+        return () => {
+            if (socket.connected) {
+                socket.emit('leave_conversation', conversationId)
+            }
+
+            socket.off('connect', handleConnect)
+            socket.off('new_messages', handleNewMessages)
+            socket.off('socket_error', handleSocketError)
+        }
+    }, [conversationId])
+
     // Create a new conversation
     const handleNewConversation = async (botType) => {
         if (!botType) {
@@ -260,11 +330,12 @@ function Chat() {
 
             // Successful user and assistant messages
             if (result.data?.userMessage && result.data?.assistantMessage) {
-                setMessages((previous) => [
-                    ...previous,
-                    result.data.userMessage,
-                    result.data.assistantMessage,
-                ])
+                setMessages((previous) =>
+                    appendUniqueMessages(previous, [
+                        result.data.userMessage,
+                        result.data.assistantMessage,
+                    ])
+                )
 
                 // Refresh conversation list because its updatedAt changed
                 const conversationsResponse = await API.get('/conversations')
