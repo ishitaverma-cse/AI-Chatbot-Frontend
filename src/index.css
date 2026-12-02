@@ -1,6 +1,207 @@
 @import "tailwindcss";
 
-/* Aether Custom Scrollbar */
+/* Class-based dark mode */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =====================================
+   AETHER LIGHT THEME
+===================================== */
+
+:root {
+    color-scheme: light;
+
+    --aether-bg: #F7F5F2;
+    --aether-sidebar: #F0ECF5;
+    --aether-surface: #FFFFFF;
+    --aether-elevated: #F4F0F8;
+    --aether-border: #E5DCEB;
+
+    --aether-accent: #9B7BD3;
+    --aether-accent-hover: #8968C4;
+
+    --aether-text: #302B38;
+    --aether-muted: #817989;
+
+    --aether-user-bubble: #EAE3F7;
+    --aether-assistant-bubble: #FFFFFF;
+
+    --aether-input: #FFFFFF;
+    --aether-hover: #EEE8F5;
+
+    --aether-success: #679B78;
+    --aether-danger: #C87983;
+}
+
+/* =====================================
+   AETHER DARK THEME
+===================================== */
+
+html.dark {
+    color-scheme: dark;
+
+    --aether-bg: #17151E;
+    --aether-sidebar: #201C29;
+    --aether-surface: #211E29;
+    --aether-elevated: #292431;
+    --aether-border: #393342;
+
+    --aether-accent: #A78BCE;
+    --aether-accent-hover: #B99BE3;
+
+    --aether-text: #F2EDF7;
+    --aether-muted: #B0A5BC;
+
+    --aether-user-bubble: #66518D;
+    --aether-assistant-bubble: #211E29;
+
+    --aether-input: #292431;
+    --aether-hover: #332D3D;
+
+    --aether-success: #83C99B;
+    --aether-danger: #E58B9A;
+}
+
+/* =====================================
+   GLOBAL BASE
+===================================== */
+
+html,
+body,
+#root {
+    min-height: 100%;
+}
+
+body {
+    background: var(--aether-bg);
+    color: var(--aether-text);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* =====================================
+   REUSABLE THEME UTILITIES
+===================================== */
+
+.aether-page {
+    background: var(--aether-bg);
+    color: var(--aether-text);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.aether-surface {
+    background: var(--aether-surface);
+    color: var(--aether-text);
+}
+
+.aether-sidebar {
+    background: var(--aether-sidebar);
+    color: var(--aether-text);
+    border-color: var(--aether-border);
+}
+
+.aether-border {
+    border-color: var(--aether-border);
+}
+
+.aether-muted {
+    color: var(--aether-muted);
+}
+
+/* =====================================
+   EXISTING COMPONENT COLOR MAPPING
+   Keeps existing React components compatible
+===================================== */
+
+/* Main page backgrounds */
+html.dark [class*="bg-[#F7F5F2]"] {
+    background-color: var(--aether-bg) !important;
+}
+
+html.dark [class*="bg-[#F0ECF5]"] {
+    background-color: var(--aether-sidebar) !important;
+}
+
+/* White cards and surfaces */
+html.dark [class~="bg-white"] {
+    background-color: var(--aether-surface) !important;
+}
+
+/* Lavender surfaces */
+html.dark [class*="bg-[#EAE3F7]"] {
+    background-color: var(--aether-elevated) !important;
+}
+
+/* Text */
+html.dark [class*="text-[#302B38]"] {
+    color: var(--aether-text) !important;
+}
+
+html.dark [class*="text-[#554B60]"],
+html.dark [class*="text-[#5F536A]"],
+html.dark [class*="text-[#756B7D]"],
+html.dark [class*="text-[#817989]"],
+html.dark [class*="text-[#817687]"],
+html.dark [class*="text-[#968A9F]"],
+html.dark [class*="text-[#95899F]"],
+html.dark [class*="text-[#AAA1AF]"],
+html.dark [class*="text-[#A39AA9]"],
+html.dark [class*="text-[#B2A8B8]"] {
+    color: var(--aether-muted) !important;
+}
+
+/* Active lavender text */
+html.dark [class*="text-[#7659A8]"],
+html.dark [class*="text-[#8968C4]"] {
+    color: var(--aether-accent) !important;
+}
+
+/* Borders */
+html.dark [class*="border-[#E5DCEB]"],
+html.dark [class*="border-[#EAE3E9]"],
+html.dark [class*="border-[#DDD3E6]"] {
+    border-color: var(--aether-border) !important;
+}
+
+/* =====================================
+   SIDEBAR INTERACTIONS
+===================================== */
+
+/* Keep sidebar at one consistent color */
+html.dark aside {
+    background-color: var(--aether-sidebar) !important;
+    border-color: var(--aether-border) !important;
+}
+
+/* Subtle hover only */
+html.dark aside button:hover {
+    background-color: var(--aether-hover);
+}
+
+/* Selected conversation */
+html.dark aside [class*="bg-[#EAE3F7]"] {
+    background-color: var(--aether-elevated) !important;
+}
+
+/* =====================================
+   CHAT INPUT AND MESSAGE SURFACES
+===================================== */
+
+/* Input fields */
+html.dark input,
+html.dark textarea {
+    background-color: var(--aether-input);
+    color: var(--aether-text);
+    border-color: var(--aether-border);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+    color: var(--aether-muted);
+}
+
+/* =====================================
+   SCROLLBARS
+===================================== */
+
 .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: #FFFFFF transparent;
@@ -20,6 +221,172 @@
     border: 1px solid #EAE3F7;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #D9C8E9;
+html.dark .custom-scrollbar {
+    scrollbar-color: #51465F transparent;
+}
+
+html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #51465F;
+    border-color: #393342;
+}
+
+html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #75638D;
+}
+
+
+
+/* =========================================
+   AETHER — MINIMAL BLACK CHAT THEME
+========================================= */
+
+html.dark .aether-chat-shell {
+    background: #212121 !important;
+    color: #ECECEC !important;
+}
+
+/* Sidebar */
+html.dark .aether-chat-shell aside {
+    background: #171717 !important;
+    border-color: #303030 !important;
+    color: #ECECEC !important;
+}
+
+html.dark .aether-chat-shell aside button {
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html.dark .aether-chat-shell aside button:hover {
+    background-color: #292929 !important;
+}
+
+html.dark .aether-chat-shell aside [class*="bg-[#EAE3F7]"] {
+    background-color: #303030 !important;
+}
+
+html.dark .aether-chat-shell aside [class*="text-[#302B38]"],
+html.dark .aether-chat-shell aside [class*="text-[#554B60]"],
+html.dark .aether-chat-shell aside [class*="text-[#756B7D]"] {
+    color: #E6E6E6 !important;
+}
+
+html.dark .aether-chat-shell aside [class*="text-[#968A9F]"],
+html.dark .aether-chat-shell aside [class*="text-[#95899F]"],
+html.dark .aether-chat-shell aside [class*="text-[#A39AA9]"],
+html.dark .aether-chat-shell aside [class*="text-[#AAA1AF]"] {
+    color: #999999 !important;
+}
+
+html.dark .aether-chat-shell aside [class*="border-[#E5DCEB]"],
+html.dark .aether-chat-shell aside [class*="border-[#DDD3E6]"] {
+    border-color: #303030 !important;
+}
+
+/* Main workspace */
+html.dark .aether-chat-shell main {
+    background: #212121 !important;
+    color: #ECECEC !important;
+}
+
+html.dark .aether-chat-shell main header {
+    background: #212121 !important;
+    border-color: #303030 !important;
+}
+
+html.dark .aether-chat-shell main section {
+    background: #212121 !important;
+}
+
+/* General text */
+html.dark .aether-chat-shell main [class*="text-[#302B38]"],
+html.dark .aether-chat-shell main [class*="text-[#665D70]"] {
+    color: #ECECEC !important;
+}
+
+html.dark .aether-chat-shell main [class*="text-[#817687]"],
+html.dark .aether-chat-shell main [class*="text-[#817989]"],
+html.dark .aether-chat-shell main [class*="text-[#968A9F]"],
+html.dark .aether-chat-shell main [class*="text-[#AAA1AF]"],
+html.dark .aether-chat-shell main [class*="text-[#A198A6]"] {
+    color: #A1A1A1 !important;
+}
+
+/* Chat cards and panels */
+html.dark .aether-chat-shell main [class*="bg-white"],
+html.dark .aether-chat-shell main [class*="bg-[#F7F5F2]"],
+html.dark .aether-chat-shell main [class*="bg-[#F0ECF5]"] {
+    background: #2A2A2A !important;
+}
+
+html.dark .aether-chat-shell main [class*="border-[#E8DFEB]"],
+html.dark .aether-chat-shell main [class*="border-[#E5DCEB]"],
+html.dark .aether-chat-shell main [class*="border-[#EAE3E9]"] {
+    border-color: #383838 !important;
+}
+
+/* Composer */
+html.dark .aether-chat-shell .aether-composer {
+    background: #2A2A2A !important;
+    border-color: #424242 !important;
+}
+
+html.dark .aether-chat-shell .aether-composer textarea {
+    color: #F2F2F2 !important;
+}
+
+html.dark .aether-chat-shell .aether-composer textarea::placeholder {
+    color: #888888 !important;
+}
+
+/* User messages */
+html.dark .aether-chat-shell .aether-user-message {
+    background: #EAE3D5 !important;
+    border-color: #EAE3D5 !important;
+    color: #242424 !important;
+}
+
+/* Send button */
+html.dark .aether-chat-shell .aether-send-button {
+    background: #B69AE2 !important;
+    color: #171717 !important;
+}
+
+html.dark .aether-chat-shell .aether-send-button:hover {
+    background: #C8B3EB !important;
+}
+
+/* Selected response feedback */
+html.dark .aether-chat-shell .aether-feedback-positive {
+    background: #B69AE2 !important;
+    color: #171717 !important;
+}
+
+html.dark .aether-chat-shell .aether-feedback-negative {
+    background: #C77F91 !important;
+    color: #171717 !important;
+}
+
+/* Settings and category modals */
+html.dark .aether-chat-shell [class*="bg-[#F7F5F2]"] {
+    background: #242424 !important;
+    color: #ECECEC !important;
+}
+
+html.dark .aether-chat-shell [class*="bg-white"] {
+    background: #303030 !important;
+}
+
+html.dark .aether-chat-shell input {
+    background: #303030 !important;
+    color: #ECECEC !important;
+    border-color: #454545 !important;
+}
+
+html.dark .aether-chat-shell input::placeholder {
+    color: #888888 !important;
+}
+
+/* Subtle dark scrollbars */
+html.dark .aether-chat-shell * {
+    scrollbar-color: #555555 transparent;
 }

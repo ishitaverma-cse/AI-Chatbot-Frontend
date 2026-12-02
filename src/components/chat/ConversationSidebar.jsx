@@ -8,6 +8,7 @@ import {
     Trash2,
     LogOut,
     PanelLeftClose,
+    Settings,
 } from 'lucide-react'
 
 import assistantData from '../../data/assistantData'
@@ -22,6 +23,7 @@ function ConversationSidebar({
     onDeleteConversation,
     user,
     onLogout,
+    onOpenSettings,
     isOpen,
     onClose,
     isCollapsed,
@@ -92,12 +94,14 @@ function ConversationSidebar({
                             title="Go to Aether home"
                         >
                             <div className="w-10 h-10 shrink-0 rounded-2xl bg-[#9B7BD3] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                                <span className="text-xl font-semibold">A</span>
+                                <span className="text-xl font-semibold">
+                                    {(user?.preferences?.chatbotName || 'Aether').charAt(0).toUpperCase()}
+                                </span>
                             </div>
 
                             <div className="min-w-0">
                                 <h1 className="text-xl font-semibold text-[#302B38]">
-                                    Aether
+                                    {user?.preferences?.chatbotName || 'Aether'}
                                 </h1>
                                 <p className="text-xs text-[#95899F] mt-0.5">
                                     Intelligence beyond conversation.
@@ -132,7 +136,14 @@ function ConversationSidebar({
                             onClose?.()
                             onNewConversation?.(activeBotType)
                         }}
-                        className="mt-7 w-full flex items-center justify-center gap-2 bg-[#9B7BD3] hover:bg-[#8968C4] text-white rounded-xl py-3 text-sm font-medium shadow-sm transition"
+                        className="mt-7 w-full flex items-center justify-center gap-2
+                            !bg-[#9B7BD3] hover:!bg-[#8968C4]
+                            active:!bg-[#8968C4] focus:!bg-[#9B7BD3]
+                            focus-visible:outline-none focus-visible:ring-2
+                            focus-visible:ring-[#B69AE2] focus-visible:ring-offset-2
+                            focus-visible:ring-offset-[#17151B]
+                            text-white rounded-xl py-3 text-sm font-medium
+                            shadow-sm transition"
                     >
                         <Plus size={18} />
                         New conversation
@@ -289,7 +300,7 @@ function ConversationSidebar({
 
                     <div className="flex items-center gap-3">
 
-                        <div className="w-10 h-10 shrink-0 rounded-full bg-[#D9C8E9] text-[#7659A8] flex items-center justify-center font-semibold">
+                        <div className="w-10 h-10 shrink-0 rounded-full bg-[#9B7BD3] text-white flex items-center justify-center font-semibold">
                             {user?.name?.charAt(0)?.toUpperCase() || 'A'}
                         </div>
 
@@ -305,8 +316,21 @@ function ConversationSidebar({
 
                         <button
                             type="button"
+                            onClick={onOpenSettings}
+                            className="shrink-0 p-2 rounded-lg border-0 outline-none ring-0 text-[#968A9F] hover:bg-[#393342] hover:text-[#B69AE2] transition" title="Settings"
+                            aria-label="Open settings"
+                        >
+                            <Settings size={17} />
+                        </button>
+
+                        <button
+                            type="button"
                             onClick={onLogout}
-                            className="shrink-0 p-2 rounded-lg text-[#968A9F] hover:bg-[#F7E8E9] hover:text-[#B45F65] transition"
+                            className="shrink-0 p-2 rounded-lg border-0
+                                text-[#E05A68] hover:bg-[#E05A68]
+                                hover:text-white active:bg-[#C94858]
+                                focus-visible:outline-none focus-visible:ring-2
+                                focus-visible:ring-[#E05A68] transition"
                             title="Logout"
                             aria-label="Logout"
                         >

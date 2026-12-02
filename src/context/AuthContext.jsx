@@ -37,6 +37,16 @@ export const AuthProvider = ({ children }) => {
         restoreSession()
     }, [])
 
+    // Apply the user's saved theme globally
+    useEffect(() => {
+        const theme = user?.preferences?.theme || 'light'
+
+        document.documentElement.classList.toggle(
+            'dark',
+            theme === 'dark'
+        )
+    }, [user])
+
     // Manage Socket.IO connection
     useEffect(() => {
         if (user && token) {
@@ -81,6 +91,15 @@ export const AuthProvider = ({ children }) => {
         return data
     }
 
+    // Update the current user's preferences
+    const updatePreferences = async (preferences) => {
+        const { data } = await API.patch('/auth/preferences', preferences)
+
+        setUser(data.user)
+
+        return data
+    }
+
     // Logout the current user
     const logout = () => {
         localStorage.removeItem('aether-token')
@@ -98,6 +117,7 @@ export const AuthProvider = ({ children }) => {
                 register,
                 login,
                 logout,
+                updatePreferences,
             }}
         >
             {children}

@@ -7,6 +7,8 @@ import {
     LoaderCircle,
     Plus,
     PanelLeftOpen,
+    ThumbsUp,
+    ThumbsDown,
 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -82,7 +84,7 @@ const appendUniqueMessages = (previousMessages, incomingMessages) => {
 function Chat() {
     const { conversationId } = useParams()
     const navigate = useNavigate()
-    const { user, logout } = useAuth()
+    const { user, logout, updatePreferences } = useAuth()
 
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
@@ -95,7 +97,52 @@ function Chat() {
     const [sending, setSending] = useState(false)
     const [error, setError] = useState('')
 
+    const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false)
+    const [pendingBotType, setPendingBotType] = useState(null)
+    const [selectedCategory, setSelectedCategory] = useState('casual')
+
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+    const [selectedTheme, setSelectedTheme] = useState('light')
+    const [chatbotName, setChatbotName] = useState('Aether')
+    const [savingSettings, setSavingSettings] = useState(false)
+    const [settingsError, setSettingsError] = useState('')
+    const [settingsSuccess, setSettingsSuccess] = useState('')
+
+    // Sync settings with the logged-in user's preferences
+    useEffect(() => {
+        setSelectedTheme(user?.preferences?.theme || 'light')
+        setChatbotName(user?.preferences?.chatbotName || 'Aether')
+    }, [user])
+
     const messagesEndRef = useRef(null)
+
+    const handleRateMessage = async (msg, feedback) => {
+        if (!msg._id || !conversationId) return
+
+        // Clicking the active rating again removes it
+        const nextFeedback =
+            msg.feedback === feedback ? null : feedback
+
+        try {
+            const response = await API.patch(
+                `/conversations/${conversationId}/messages/${msg._id}/feedback`,
+                { feedback: nextFeedback }
+            )
+
+            setMessages((previous) =>
+                previous.map((item) =>
+                    item._id === msg._id
+                        ? {
+                            ...item,
+                            feedback: response.data.data.feedback,
+                        }
+                        : item
+                )
+            )
+        } catch (err) {
+            // Feedback errors are intentionally silent
+        }
+    }
 
     const assistant = conversation?.botType
         ? assistantData[conversation.botType]
@@ -230,16 +277,28 @@ function Chat() {
         }
     }, [conversationId])
 
-    // Create a new conversation
-    const handleNewConversation = async (botType) => {
+    // Open the category selection modal
+    const handleNewConversation = (botType) => {
         if (!botType) {
             navigate('/')
             return
         }
 
+        setPendingBotType(botType)
+        setSelectedCategory('casual')
+        setIsCategoryModalOpen(true)
+        setIsSidebarOpen(false)
+    }
+
+    // Create a conversation with the selected category
+    const createNewConversation = async (
+        botType,
+        category = 'casual'
+    ) => {
         try {
             const response = await API.post('/conversations', {
                 botType,
+                category,
             })
 
             const newConversation = response.data.conversation
@@ -249,7 +308,8 @@ function Chat() {
                 ...previous,
             ])
 
-            setIsSidebarOpen(false)
+            setIsCategoryModalOpen(false)
+            setPendingBotType(null)
             navigate(`/chat/${newConversation._id}`)
         } catch (err) {
             setError(
@@ -284,7 +344,10 @@ function Chat() {
                 if (nextConversation) {
                     navigate(`/chat/${nextConversation._id}`)
                 } else if (conversation?.botType) {
-                    await handleNewConversation(conversation.botType)
+                    await createNewConversation(
+                        conversation.botType,
+                        conversation.category || 'casual'
+                    )
                 } else {
                     navigate('/')
                 }
@@ -384,6 +447,51 @@ function Chat() {
         }
     }
 
+    // Open settings with the user's current preferences
+    const handleOpenSettings = () => {
+        setSelectedTheme(user?.preferences?.theme || 'light')
+        setChatbotName(user?.preferences?.chatbotName || 'Aether')
+        setSettingsError('')
+        setSettingsSuccess('')
+        setIsSettingsOpen(true)
+    }
+
+    // Save user preferences
+    const handleSaveSettings = async () => {
+        const trimmedName = chatbotName.trim()
+
+        if (!trimmedName) {
+            setSettingsError('Chatbot name cannot be empty.')
+            return
+        }
+
+        if (trimmedName.length > 30) {
+            setSettingsError('Chatbot name cannot exceed 30 characters.')
+            return
+        }
+
+        try {
+            setSavingSettings(true)
+            setSettingsError('')
+            setSettingsSuccess('')
+
+            await updatePreferences({
+                theme: selectedTheme,
+                chatbotName: trimmedName,
+            })
+
+            setSettingsSuccess('Your preferences have been saved!')
+            setIsSettingsOpen(false)
+        } catch (err) {
+            setSettingsError(
+                err.response?.data?.message ||
+                'Unable to save your preferences.'
+            )
+        } finally {
+            setSavingSettings(false)
+        }
+    }
+
     const handleLogout = () => {
         logout()
         navigate('/login')
@@ -396,8 +504,7 @@ function Chat() {
     const AssistantIcon = assistant?.icon
 
     return (
-        <div className="h-screen overflow-hidden bg-[#F7F5F2] text-[#302B38] flex">
-
+        <div className="aether-chat-shell h-screen overflow-hidden bg-[#F7F5F2] text-[#302B38] flex">
             {/* Conversation Sidebar */}
             <ConversationSidebar
                 conversations={conversations}
@@ -407,6 +514,7 @@ function Chat() {
                 onDeleteConversation={handleDeleteConversation}
                 user={user}
                 onLogout={handleLogout}
+                onOpenSettings={handleOpenSettings}
                 isOpen={isSidebarOpen}
                 isCollapsed={isSidebarCollapsed}
                 onClose={() => setIsSidebarOpen(false)}
@@ -467,7 +575,7 @@ function Chat() {
 
                     </div>
 
-                    <div className="w-10 h-10 shrink-0 rounded-full bg-[#EAE3F7] text-[#8968C4] flex items-center justify-center font-semibold">
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-[#9B7BD3] text-white flex items-center justify-center font-semibold">
                         {user?.name?.charAt(0)?.toUpperCase() || 'A'}
                     </div>
 
@@ -599,7 +707,7 @@ function Chat() {
 
                                         {isUser ? (
                                             /* User Message */
-                                            <div className="max-w-[85%] bg-[#EAE3F7] border border-[#D9C8E9] text-[#302B38] rounded-2xl rounded-br-md px-5 py-3.5 text-sm leading-7 break-words whitespace-pre-wrap">
+                                            <div className="max-w-[85%] bg-[#9B7BD3] border border-[#9B7BD3] text-white rounded-2xl rounded-br-md px-5 py-3.5 text-sm leading-7 break-words whitespace-pre-wrap">
                                                 {msg.content}
                                             </div>
                                         ) : (
@@ -678,9 +786,56 @@ function Chat() {
                                                         }}
                                                     >
                                                         {normalizeMarkdown(msg.content)}
+
                                                     </ReactMarkdown>
+
+                                                    {/* AI Response Feedback */}
+                                                    {!msg.temporary && msg._id && (
+                                                        <div className="flex items-center gap-2 mt-3">
+                                                            <span className="text-xs text-[#A198A6]">
+                                                                Was this helpful?
+                                                            </span>
+
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleRateMessage(msg, 'helpful')}
+                                                                title="Helpful"
+                                                                aria-label="Mark response as helpful"
+                                                                aria-pressed={msg.feedback === 'helpful'}
+                                                                className={`p-1.5 rounded-lg border-0 outline-none transition ${msg.feedback === 'helpful'
+                                                                    ? 'text-[#9B7BD3]'
+                                                                    : 'text-[#A198A6] hover:text-[#9B7BD3]'
+                                                                    }`}
+                                                            >
+                                                                <ThumbsUp
+                                                                    size={17}
+                                                                    strokeWidth={msg.feedback === 'helpful' ? 2.5 : 1.8}
+                                                                    fill={msg.feedback === 'helpful' ? 'currentColor' : 'none'}
+                                                                />
+                                                            </button>
+
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleRateMessage(msg, 'not_helpful')}
+                                                                title="Not helpful"
+                                                                aria-label="Mark response as not helpful"
+                                                                aria-pressed={msg.feedback === 'not_helpful'}
+                                                                className={`p-1.5 rounded-lg border-0 outline-none transition ${msg.feedback === 'not_helpful'
+                                                                    ? 'text-[#E05A68]'
+                                                                    : 'text-[#A198A6] hover:text-[#E05A68]'
+                                                                    }`}
+                                                            >
+                                                                <ThumbsDown
+                                                                    size={17}
+                                                                    strokeWidth={msg.feedback === 'not_helpful' ? 2.5 : 1.8}
+                                                                    fill={msg.feedback === 'not_helpful' ? 'currentColor' : 'none'}
+                                                                />
+                                                            </button>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
+
                                         )}
 
                                     </div>
@@ -789,6 +944,268 @@ function Chat() {
                 </div>
 
             </main>
+
+            {/* Settings Modal */}
+            {isSettingsOpen && (
+                <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#302B38]/40 backdrop-blur-sm p-4">
+                    <div className="w-full max-w-md rounded-3xl border border-[#E5DCEB] bg-[#F7F5F2] p-6 shadow-2xl">
+
+                        {/* Header */}
+                        <div className="flex items-start justify-between mb-6">
+                            <div>
+                                <h2 className="text-xl font-semibold text-[#302B38]">
+                                    Settings
+                                </h2>
+                                <p className="text-sm text-[#817989] mt-1">
+                                    Personalize your Aether experience.
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => setIsSettingsOpen(false)}
+                                className="p-2 rounded-xl text-[#817989] hover:bg-[#EAE3F7] transition"
+                                aria-label="Close settings"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        {/* Appearance */}
+                        <div className="mb-6">
+                            <label className="block text-sm font-medium text-[#302B38] mb-3">
+                                Appearance
+                            </label>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedTheme('light')}
+                                    className={`rounded-xl border p-4 text-sm font-medium transition ${selectedTheme === 'light'
+                                        ? 'border-[#9B7BD3] bg-[#EAE3F7] text-[#8968C4]'
+                                        : 'border-[#E5DCEB] bg-white text-[#817989] hover:border-[#C9B8DF]'
+                                        }`}
+                                >
+                                    ☀️ Light
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedTheme('dark')}
+                                    className={`rounded-xl border p-4 text-sm font-medium transition ${selectedTheme === 'dark'
+                                        ? 'border-[#9B7BD3] bg-[#EAE3F7] text-[#8968C4]'
+                                        : 'border-[#E5DCEB] bg-white text-[#817989] hover:border-[#C9B8DF]'
+                                        }`}
+                                >
+                                    🌙 Dark
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Chatbot Name */}
+                        <div className="mb-6">
+                            <label
+                                htmlFor="chatbotName"
+                                className="block text-sm font-medium text-[#302B38] mb-2"
+                            >
+                                Chatbot name
+                            </label>
+
+                            <input
+                                id="chatbotName"
+                                type="text"
+                                value={chatbotName}
+                                onChange={(e) => setChatbotName(e.target.value)}
+                                maxLength={30}
+                                placeholder="Enter chatbot name"
+                                className="w-full rounded-xl border border-[#E5DCEB] bg-white px-4 py-3 text-sm text-[#302B38] outline-none transition focus:border-[#9B7BD3] focus:ring-2 focus:ring-[#9B7BD3]/20"
+                            />
+
+                            <p className="text-xs text-[#817989] text-right mt-1">
+                                {chatbotName.length}/30 characters
+                            </p>
+                        </div>
+
+                        {/* Feedback */}
+                        {settingsError && (
+                            <p className="text-sm text-red-500 mb-3">
+                                {settingsError}
+                            </p>
+                        )}
+
+                        {settingsSuccess && (
+                            <p className="text-sm text-green-600 mb-3">
+                                {settingsSuccess}
+                            </p>
+                        )}
+
+                        {/* Actions */}
+                        <div className="flex justify-end gap-3 pt-2">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSelectedTheme(user?.preferences?.theme || 'light')
+                                    setChatbotName(user?.preferences?.chatbotName || 'Aether')
+                                    setSettingsError('')
+                                    setSettingsSuccess('')
+                                    setIsSettingsOpen(false)
+                                }}
+                                disabled={savingSettings}
+                                className="rounded-xl px-5 py-2.5 text-sm font-medium text-[#817989] hover:bg-[#EAE3F7] transition disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={handleSaveSettings}
+                                disabled={savingSettings}
+                                className="rounded-xl bg-[#8968C4] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#7855B5] transition disabled:opacity-60"
+                            >
+                                {savingSettings ? 'Saving...' : 'Save changes'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Conversation Category Modal */}
+            {isCategoryModalOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#302B38]/40 backdrop-blur-sm p-4">
+                    <div className="w-full max-w-md rounded-3xl border border-[#E5DCEB] bg-[#F7F5F2] p-6 shadow-2xl">
+
+                        {/* Modal Header */}
+                        <div className="mb-6 flex items-start justify-between">
+                            <div>
+                                <h2 className="text-xl font-semibold text-[#302B38]">
+                                    Choose your conversation style
+                                </h2>
+
+                                <p className="mt-2 text-sm text-[#817989]">
+                                    Select how you would like your AI assistant to communicate.
+                                </p>
+                            </div>
+
+                            <button
+                                onClick={() => {
+                                    setIsCategoryModalOpen(false)
+                                    setPendingBotType(null)
+                                    setError('')
+                                }}
+                                className="rounded-full p-2 text-[#817989] transition hover:bg-[#EAE3F7] hover:text-[#302B38]"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        {/* Category Options */}
+                        <div className="space-y-3">
+
+                            {/* Casual */}
+                            <button
+                                onClick={() => setSelectedCategory('casual')}
+                                className={`w-full rounded-2xl border p-4 text-left transition ${selectedCategory === 'casual'
+                                    ? 'border-[#9B7BD3] bg-[#EAE3F7]'
+                                    : 'border-[#E5DCEB] bg-white hover:border-[#C7B4DF]'
+                                    }`}
+                            >
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <h3 className="font-semibold text-[#302B38]">
+                                            Casual
+                                        </h3>
+                                        <p className="mt-1 text-sm text-[#817989]">
+                                            Friendly, relaxed and conversational.
+                                        </p>
+                                    </div>
+
+                                    <span className="text-lg">💬</span>
+                                </div>
+                            </button>
+
+                            {/* Professional */}
+                            <button
+                                onClick={() => setSelectedCategory('professional')}
+                                className={`w-full rounded-2xl border p-4 text-left transition ${selectedCategory === 'professional'
+                                    ? 'border-[#9B7BD3] bg-[#EAE3F7]'
+                                    : 'border-[#E5DCEB] bg-white hover:border-[#C7B4DF]'
+                                    }`}
+                            >
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <h3 className="font-semibold text-[#302B38]">
+                                            Professional
+                                        </h3>
+                                        <p className="mt-1 text-sm text-[#817989]">
+                                            Clear, structured and formal responses.
+                                        </p>
+                                    </div>
+
+                                    <span className="text-lg">💼</span>
+                                </div>
+                            </button>
+
+                            {/* Creative */}
+                            <button
+                                onClick={() => setSelectedCategory('creative')}
+                                className={`w-full rounded-2xl border p-4 text-left transition ${selectedCategory === 'creative'
+                                    ? 'border-[#9B7BD3] bg-[#EAE3F7]'
+                                    : 'border-[#E5DCEB] bg-white hover:border-[#C7B4DF]'
+                                    }`}
+                            >
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <h3 className="font-semibold text-[#302B38]">
+                                            Creative
+                                        </h3>
+                                        <p className="mt-1 text-sm text-[#817989]">
+                                            Expressive, imaginative and engaging.
+                                        </p>
+                                    </div>
+
+                                    <span className="text-lg">🎨</span>
+                                </div>
+                            </button>
+
+                        </div>
+
+                        {/* Error Message */}
+                        {error && (
+                            <p className="mt-4 text-sm text-red-500">
+                                {error}
+                            </p>
+                        )}
+
+                        {/* Modal Actions */}
+                        <div className="mt-6 flex gap-3">
+                            <button
+                                onClick={() => {
+                                    setIsCategoryModalOpen(false)
+                                    setPendingBotType(null)
+                                    setError('')
+                                }}
+                                className="flex-1 rounded-xl border border-[#E5DCEB] px-4 py-3 text-sm font-medium text-[#665D70] transition hover:bg-[#F0ECF5]"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                onClick={() =>
+                                    createNewConversation(
+                                        pendingBotType,
+                                        selectedCategory
+                                    )
+                                }
+                                disabled={!pendingBotType}
+                                className="flex-1 rounded-xl bg-[#9B7BD3] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#8968C4] disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                Create conversation
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            )}
 
         </div>
     )
