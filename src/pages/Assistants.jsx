@@ -85,7 +85,7 @@ function Assistants() {
         (user?.preferences?.theme ||
             localStorage.getItem('aether-theme') ||
             'light') === 'dark'
-            
+
     useEffect(() => {
         document.documentElement.classList.toggle('dark', isDark)
     }, [isDark])
