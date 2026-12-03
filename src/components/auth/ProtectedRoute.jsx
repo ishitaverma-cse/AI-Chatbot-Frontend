@@ -6,11 +6,25 @@ const ProtectedRoute = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#F7F5F2] flex items-center justify-center">
+            <div className="min-h-screen flex items-center justify-center"
+                style={{
+                    backgroundColor: 'var(--aether-bg)',
+                    color: 'var(--aether-text)',
+                }}
+            >
                 <div className="text-center">
-                    <div className="w-10 h-10 border-4 border-[#EAE3F7] border-t-[#9B7BD3] rounded-full animate-spin mx-auto" />
+                    <div
+                        className="w-10 h-10 border-4 rounded-full animate-spin mx-auto"
+                        style={{
+                            borderColor: 'var(--aether-border)',
+                            borderTopColor: 'var(--aether-accent)',
+                        }}
+                    />
 
-                    <p className="text-sm text-[#817687] mt-4">
+                    <p
+                        className="text-sm mt-4"
+                        style={{ color: 'var(--aether-muted)' }}
+                    >
                         Preparing your Aether workspace...
                     </p>
                 </div>
