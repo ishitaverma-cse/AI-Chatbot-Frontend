@@ -11,12 +11,12 @@ function App() {
         <Routes>
 
             {/* Public Routes */}
+            <Route path="/" element={<Assistants />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>
-                <Route path="/" element={<Assistants />} />
                 <Route path="/chat/:conversationId" element={<Chat />} />
             </Route>
 

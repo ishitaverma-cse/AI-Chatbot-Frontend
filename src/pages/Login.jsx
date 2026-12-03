@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 const Login = () => {
     const { login } = useAuth()
     const navigate = useNavigate()
+    const location = useLocation()
+
+    const selectedAssistant = location.state?.selectedAssistant
 
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -42,7 +45,10 @@ const Login = () => {
 
             await login(email.trim(), password)
 
-            navigate('/', { replace: true })
+            navigate('/', {
+                replace: true,
+                state: { selectedAssistant },
+            })
         } catch (error) {
             setServerError(
                 error.response?.data?.message ||
@@ -66,11 +72,11 @@ const Login = () => {
     }
 
     return (
-        <div className="h-screen w-full overflow-hidden bg-[#F7F5F2] flex items-center justify-center p-3 sm:p-5">
+        <div className="aether-auth-page h-screen w-full overflow-hidden bg-[#F7F5F2] flex items-center justify-center p-3 sm:p-5">
 
             <div className="w-full max-w-6xl h-full max-h-[760px] bg-white rounded-[30px] overflow-hidden shadow-[0_20px_80px_rgba(76,55,96,0.09)] border border-[#EEE8F0] grid grid-cols-1 lg:grid-cols-2">
                 {/* Left Branding Panel */}
-                <div className="hidden lg:flex flex-col justify-between relative overflow-hidden bg-[#F0EAF7] p-12 xl:p-16">
+                <div className="aether-auth-branding hidden lg:flex flex-col justify-between relative overflow-hidden bg-[#F0EAF7] p-12 xl:p-16">
 
                     <div className="absolute -top-24 -right-20 w-80 h-80 rounded-full bg-[#D9C8E9]/50 blur-3xl" />
                     <div className="absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-[#E9D8E9]/70 blur-3xl" />
@@ -259,6 +265,7 @@ const Login = () => {
                                 New to Aether?{' '}
                                 <Link
                                     to="/register"
+                                    state={{ selectedAssistant }}
                                     className="text-[#8968C4] font-semibold hover:text-[#7659A8] transition"
                                 >
                                     Create an account

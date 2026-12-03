@@ -390,3 +390,138 @@ html.dark .aether-chat-shell input::placeholder {
 html.dark .aether-chat-shell * {
     scrollbar-color: #555555 transparent;
 }
+
+
+
+/* =====================================
+   AETHER AUTHENTICATION — DARK THEME
+===================================== */
+
+html.dark .aether-auth-page {
+    background: #171717 !important;
+    color: #ECECEC;
+}
+
+/* Main authentication card */
+html.dark .aether-auth-page>div {
+    background: #212121 !important;
+    border-color: #303030 !important;
+    box-shadow: 0 20px 80px rgba(0, 0, 0, 0.3);
+}
+
+/* Branding panel */
+html.dark .aether-auth-page .bg-\[\#F0EAF7\] {
+    background: #292431 !important;
+}
+
+/* Branding panel decorative circles */
+html.dark .aether-auth-page .bg-\[\#D9C8E9\]\/50,
+html.dark .aether-auth-page .bg-\[\#E9D8E9\]\/70 {
+    opacity: 0.12;
+}
+
+/* Headings and brand text */
+html.dark .aether-auth-page [class*="text-[#302B38]"] {
+    color: #F2EDF7 !important;
+}
+
+/* Secondary text */
+html.dark .aether-auth-page [class*="text-[#817687]"],
+html.dark .aether-auth-page [class*="text-[#817989]"],
+html.dark .aether-auth-page [class*="text-[#968A9F]"],
+html.dark .aether-auth-page [class*="text-[#494151]"],
+html.dark .aether-auth-page [class*="text-[#B0A6B5]"],
+html.dark .aether-auth-page [class*="text-[#A398AD]"] {
+    color: #AFA5BB !important;
+}
+
+/* Accent text */
+html.dark .aether-auth-page [class*="text-[#8968C4]"],
+html.dark .aether-auth-page [class*="text-[#9B7BD3]"] {
+    color: #B69AE2 !important;
+}
+
+/* Input fields */
+html.dark .aether-auth-page input {
+    background: #292431 !important;
+    color: #F2EDF7 !important;
+    border-color: #45404F !important;
+}
+
+html.dark .aether-auth-page input::placeholder {
+    color: #92889D !important;
+}
+
+/* Input focus */
+html.dark .aether-auth-page input:focus {
+    border-color: #A78BCE !important;
+}
+
+/* Branding panel divider */
+html.dark .aether-auth-page [class*="border-[#DCCFE8]"] {
+    border-color: #45404F !important;
+}
+
+/* Server error */
+html.dark .aether-auth-page [class*="bg-[#FDF0F0]"] {
+    background: #38252C !important;
+    border-color: #65404A !important;
+    color: #E58B9A !important;
+}
+
+/* =====================================
+   AETHER AUTH BRANDING — SHARED STYLE
+===================================== */
+
+/* Matching lavender panel in light mode */
+.aether-auth-branding {
+    background: linear-gradient(135deg,
+            #F0EAF8 0%,
+            #EAE3F7 55%,
+            #F5E9ED 100%) !important;
+}
+
+/* Consistent logo tile */
+.aether-auth-branding [class*="bg-white/80"] {
+    background: #9B7BD3 !important;
+    color: #FFFFFF !important;
+}
+
+/* Matching deep plum panel in dark mode */
+html.dark .aether-auth-branding {
+    background: linear-gradient(135deg,
+            #292431 0%,
+            #302838 55%,
+            #352A37 100%) !important;
+}
+
+/* Main branding text */
+html.dark .aether-auth-branding [class*="text-[#302B38]"] {
+    color: #F2EDF7 !important;
+}
+
+/* Supporting branding text */
+html.dark .aether-auth-branding [class*="text-[#817687]"],
+html.dark .aether-auth-branding [class*="text-[#766A80]"],
+html.dark .aether-auth-branding [class*="text-[#968A9F]"],
+html.dark .aether-auth-branding [class*="text-[#92859B]"] {
+    color: #C0B5CC !important;
+}
+
+/* Purple highlights and accent text */
+html.dark .aether-auth-branding [class*="text-[#9B7BD3]"],
+html.dark .aether-auth-branding [class*="text-[#9877C9]"],
+html.dark .aether-auth-branding [class*="text-[#8968C4]"],
+html.dark .aether-auth-branding [class*="text-[#9277B4]"] {
+    color: #C3A6F0 !important;
+}
+
+/* Decorative elements */
+html.dark .aether-auth-branding [class*="blur-3xl"] {
+    opacity: 0.12;
+}
+
+/* Branding divider */
+html.dark .aether-auth-branding [class*="border-[#DCCFE8]"] {
+    border-color: #51465B !important;
+}

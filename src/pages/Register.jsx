@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 const Register = () => {
     const { register } = useAuth()
     const navigate = useNavigate()
+    const location = useLocation()
+
+    const selectedAssistant = location.state?.selectedAssistant
 
     const [name, setName] = useState('')
     const [email, setEmail] = useState('')
@@ -64,7 +67,10 @@ const Register = () => {
 
             await register(name.trim(), email.trim(), password)
 
-            navigate('/', { replace: true })
+            navigate('/', {
+                replace: true,
+                state: { selectedAssistant },
+            })
         } catch (error) {
             const message = error.response?.data?.message ||
                 'Unable to create your account. Please try again.'
@@ -128,12 +134,12 @@ const Register = () => {
         } text-sm text-[#302B38] outline-none focus:border-[#9B7BD3] focus:ring-2 focus:ring-[#9B7BD3]/10 transition`
 
     return (
-        <div className="min-h-screen w-full bg-[#F7F5F2] flex items-start lg:items-center justify-center p-3 sm:p-5 lg:h-screen lg:overflow-hidden">
+        <div className="aether-auth-page min-h-screen w-full bg-[#F7F5F2] flex items-start lg:items-center justify-center p-3 sm:p-5 lg:h-screen lg:overflow-hidden">
 
             <div className="w-full max-w-6xl min-h-[calc(100vh-24px)] lg:h-full lg:max-h-[760px] lg:min-h-0 bg-white rounded-[30px] overflow-hidden shadow-[0_20px_80px_rgba(76,55,96,0.09)] border border-[#EEE8F0] grid grid-cols-1 lg:grid-cols-2">
 
                 {/* Left Branding Panel */}
-                <div className="hidden lg:flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-[#F0EAF8] via-[#EAE3F7] to-[#F5E9ED] p-10 xl:p-14">
+                <div className="aether-auth-branding hidden lg:flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-[#F0EAF8] via-[#EAE3F7] to-[#F5E9ED] p-10 xl:p-14">
 
                     <div className="absolute -top-24 -right-20 w-80 h-80 rounded-full bg-white/30 blur-3xl" />
                     <div className="absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-[#D9C8E9]/40 blur-3xl" />
@@ -348,6 +354,7 @@ const Register = () => {
                                 Already have an account?{' '}
                                 <Link
                                     to="/login"
+                                    state={{ selectedAssistant }}
                                     className="text-[#8968C4] font-semibold hover:underline"
                                 >
                                     Sign in

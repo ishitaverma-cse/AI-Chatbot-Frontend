@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+
 import {
     Dumbbell,
     HeartPulse,
@@ -75,10 +76,16 @@ const assistants = [
 
 function Assistants() {
     const navigate = useNavigate()
+    const location = useLocation()
+    const handledSelectedAssistant = useRef(null)
+
     const { user, logout } = useAuth()
 
-    const isDark = user?.preferences?.theme === 'dark'
-
+    const isDark =
+        (user?.preferences?.theme ||
+            localStorage.getItem('aether-theme') ||
+            'light') === 'dark'
+            
     useEffect(() => {
         document.documentElement.classList.toggle('dark', isDark)
     }, [isDark])
@@ -87,6 +94,13 @@ function Assistants() {
     const [error, setError] = useState('')
 
     const handleSelectAssistant = async (botType) => {
+        if (!user) {
+            navigate('/register', {
+                state: { selectedAssistant: botType },
+            })
+            return
+        }
+
         if (loadingAssistant) return
 
         setLoadingAssistant(botType)
@@ -112,6 +126,24 @@ function Assistants() {
             setLoadingAssistant(null)
         }
     }
+
+    useEffect(() => {
+        const selectedAssistant = location.state?.selectedAssistant
+
+        if (!user || !selectedAssistant) return
+
+        if (handledSelectedAssistant.current === selectedAssistant) return
+
+        handledSelectedAssistant.current = selectedAssistant
+
+        // Clear navigation state so it cannot trigger again on refresh
+        navigate('/', {
+            replace: true,
+            state: null,
+        })
+
+        handleSelectAssistant(selectedAssistant)
+    }, [user, location.state, navigate])
 
     const handleLogout = () => {
         logout()
@@ -139,31 +171,44 @@ function Assistants() {
                     </div>
                 </div>
 
+
                 <div className="flex items-center gap-3">
 
-                    <div className="hidden sm:block text-right">
-                        <p className="text-sm font-medium">
-                            {user?.name || 'Welcome'}
-                        </p>
-                        <p className="text-xs text-[#968A9F] dark:text-[#A69BAF]">
-                            Personal workspace
-                        </p>
-                    </div>
+                    {user ? (
+                        <>
+                            <div className="hidden sm:block text-right">
+                                <p className="text-sm font-medium">
+                                    {user.name}
+                                </p>
+                                <p className="text-xs text-[#968A9F] dark:text-[#A69BAF]">
+                                    Personal workspace
+                                </p>
+                            </div>
 
-                    <div className="w-10 h-10 rounded-full bg-[#9B7BD3] text-white flex items-center justify-center font-semibold">
-                        {user?.name?.charAt(0)?.toUpperCase() || 'A'}
-                    </div>
+                            <div className="w-10 h-10 rounded-full bg-[#9B7BD3] text-white flex items-center justify-center font-semibold">
+                                {user.name?.charAt(0)?.toUpperCase() || 'A'}
+                            </div>
 
-                    <button
-                        onClick={handleLogout}
-                        className="flex items-center gap-2 text-sm text-[#E05A68] hover:text-white transition p-2 rounded-xl hover:bg-[#E05A68]"
-                        title="Logout"
-                    >
-                        <LogOut size={17} />
-                        <span className="hidden sm:inline">Logout</span>
-                    </button>
+                            <button
+                                onClick={handleLogout}
+                                className="flex items-center gap-2 text-sm text-[#E05A68] hover:text-white transition p-2 rounded-xl hover:bg-[#E05A68]"
+                                title="Logout"
+                            >
+                                <LogOut size={17} />
+                                <span className="hidden sm:inline">Logout</span>
+                            </button>
+                        </>
+                    ) : (
+                        <button
+                            onClick={() => navigate('/login')}
+                            className="flex items-center gap-2 bg-[#9B7BD3] hover:bg-[#8968C4] text-white text-sm font-medium px-5 py-2.5 rounded-xl transition shadow-sm"
+                        >
+                            <span>Login</span>
+                        </button>
+                    )}
 
                 </div>
+
             </header>
 
             {/* Main Content */}
@@ -230,11 +275,10 @@ function Assistants() {
                                     <div className="flex items-start justify-between">
 
                                         <div
-                                            className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                                                isDark
-                                                    ? 'bg-[#302B38] text-[#B69AE2]'
-                                                    : ''
-                                            }`}
+                                            className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isDark
+                                                ? 'bg-[#302B38] text-[#B69AE2]'
+                                                : ''
+                                                }`}
                                             style={
                                                 isDark
                                                     ? {}
@@ -248,11 +292,10 @@ function Assistants() {
                                         </div>
 
                                         <span
-                                            className={`text-[11px] font-medium px-3 py-1.5 rounded-full ${
-                                                isDark
-                                                    ? 'bg-[#302B38] text-[#B69AE2] border border-[#403849]'
-                                                    : ''
-                                            }`}
+                                            className={`text-[11px] font-medium px-3 py-1.5 rounded-full ${isDark
+                                                ? 'bg-[#302B38] text-[#B69AE2] border border-[#403849]'
+                                                : ''
+                                                }`}
                                             style={
                                                 isDark
                                                     ? {}

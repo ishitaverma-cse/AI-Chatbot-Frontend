@@ -37,14 +37,22 @@ export const AuthProvider = ({ children }) => {
         restoreSession()
     }, [])
 
-    // Apply the user's saved theme globally
+    // Apply and preserve the user's selected theme globally
     useEffect(() => {
-        const theme = user?.preferences?.theme || 'light'
+        const userTheme = user?.preferences?.theme
+
+        const savedTheme =
+            userTheme || localStorage.getItem('aether-theme') || 'light'
 
         document.documentElement.classList.toggle(
             'dark',
-            theme === 'dark'
+            savedTheme === 'dark'
         )
+
+        // Preserve the theme even after logout
+        if (userTheme) {
+            localStorage.setItem('aether-theme', userTheme)
+        }
     }, [user])
 
     // Manage Socket.IO connection
